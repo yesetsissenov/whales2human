@@ -920,3 +920,15 @@ metres. Positive gain favors the buzz adjustment.
 
 For the [hour check](../theories/failed/buzz-depth.md#hour-labels), append --minus-two-hours
 to the buzz_depth.py command. Only hour labels should change.
+
+
+## T-269
+
+[Does the reply follow the caller's tempo across coda types?](../theories/current/tempo-following.md) uses the [S01 file above](#start-with-one-file). Python 3.11+ with NumPy (tested with 3.13.5 and NumPy 2.5.3). The check needs only the standard library.
+
+```sh
+python3 -I experiments/tempo_following.py "$D/S01/sperm-whale-dialogues.csv" --power
+python3 -I experiments/tempo_following_check.py "$D/S01/sperm-whale-dialogues.csv"
+```
+
+Expect an equal-date gain of **+0.00749** (7/7 dates), p = 0.0010, verdict `SUPPORT`, and +0.00889 on the later dates. `--counts` prints the eligibility counts only, and `--cases` prints every scored row. Add `--challenge` for the post hoc rival checks. No manual decisions.

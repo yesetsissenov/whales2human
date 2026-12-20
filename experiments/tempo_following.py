@@ -288,12 +288,55 @@ def power(cs, threshold, runs=100):
         print(f"power: planted {unit} {size:.2f} per SD of cue -> SUPPORT in {hits}/{runs}")
 
 
+def challenge(recs, freq, runs=200):
+    """Exploratory, added after scoring: rival baselines, a decoy cue and subsets. Not part of the frozen rule."""
+    rows = []
+    for rec, calls in sorted(recs.items()):
+        if rec[:6] not in DEV:
+            continue
+        for c in calls:
+            got = pair(calls, c, Counter())
+            if not got:
+                continue
+            r, rl = got
+            recent = [tempo(o) for o in calls if o is not c and c["start"] - 30 <= o["start"] < c["start"] and valid(o)]
+            cp = previous(calls, c, c["role"])
+            rows.append(dict(row=c["row"], tag=c["tag"], k=n_class(c["n"]), f=tempo(c), y=tempo(r),
+                             base=[tempo(rl)] + reply_context(calls, c, r), shared=np.mean(recent) if recent else None,
+                             stale=math.log(c["start"] - rl["start"]), decoy=tempo(cp) if cp and valid(cp) else None,
+                             same=r["n"] == rl["n"], cue_type=r["n"] == c["n"]))
+    rng = np.random.default_rng(SEED + 2)
+
+    def run(name, cs, extra=None, cue=None):
+        cs = [dict(c, base=c["base"] + [c[e] for e in (extra or [])], f=c[cue] if cue else c["f"]) for c in cs]
+        f = np.array([c["f"] for c in cs], dtype=float)
+        res = lodo(cs, f)
+        g = [b - a for b, a, _, _ in res.values()]
+        null = np.array([gains_for(cs, shuffled(cs, rng)) for _ in range(runs)])
+        p = (1 + int((null >= np.mean(g)).sum())) / (runs + 1)
+        print(f"{name:58} n={len(cs):4} gain {np.mean(g):+.5f} on {sum(x > 0 for x in g)}/{len(g)} dates, "
+              f"shuffle median {np.median(null):+.5f}, p {p:.3f}, coef {coefficient(cs):+.3f}")
+    run("frozen rule (200 shuffles)", rows)
+    with_shared = [c for c in rows if c["shared"] is not None]
+    run("baseline + mean tempo of all codas in previous 30 s", with_shared, ["shared"])
+    run("baseline + staleness of recipient's last coda", rows, ["stale"])
+    run("baseline + both", with_shared, ["shared", "stale"])
+    with_decoy = [c for c in rows if c["decoy"] is not None]
+    run("cue = caller's real coda (rows with a previous caller coda)", with_decoy)
+    run("decoy cue = caller's PREVIOUS coda instead", with_decoy, cue="decoy")
+    run("real cue, baseline + caller's previous coda", with_decoy, ["decoy"])
+    run("recipient kept its click count", [c for c in rows if c["same"]])
+    run("recipient changed its click count", [c for c in rows if not c["same"]])
+    run("reply click count differs from the cue's", [c for c in rows if not c["cue_type"]])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", type=Path)
     ap.add_argument("--counts", action="store_true")
     ap.add_argument("--power", action="store_true")
     ap.add_argument("--cases", action="store_true")
+    ap.add_argument("--challenge", action="store_true", help="post hoc rival checks, exploratory")
     a = ap.parse_args()
     recs = read(a.csv)
     freq = frequencies(recs)
@@ -309,6 +352,8 @@ def main():
         sets[name] = cs
     if a.counts:
         return
+    if a.challenge:
+        return challenge(recs, freq)
     dev = sets["development"]
     f = np.array([c["f"] for c in dev], dtype=float)
     gain, per = report("Leave one development date out", lodo(dev, f))
