@@ -920,3 +920,15 @@ metres. Positive gain favors the buzz adjustment.
 
 For the [hour check](../theories/failed/buzz-depth.md#hour-labels), append --minus-two-hours
 to the buzz_depth.py command. Only hour labels should change.
+
+
+## T-260
+
+[When a whale answers quickly, does the other answer back quickly?](../theories/failed/quick-answer-quick-return.md) uses the [S01 file above](#start-with-one-file). Python 3.11+ with NumPy (tested with 3.13.5 and NumPy 2.5.3). The check needs only the standard library.
+
+```sh
+python3 -I experiments/quick_answer_quick_return.py "$D/S01/sperm-whale-dialogues.csv" --power
+python3 -I experiments/quick_answer_quick_return_check.py "$D/S01/sperm-whale-dialogues.csv"
+```
+
+Expect an equal-date gain of **+0.00222** (4/7 dates), p = 0.0609, verdict `FAIL`, and +0.00114 on the later dates. `--counts` prints the eligibility counts only, and `--cases` prints every scored row. No manual decisions.
