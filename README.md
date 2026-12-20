@@ -38,6 +38,8 @@ Our first goal is to find a sound that predicts **what a second whale does next*
 
 *Reviewed 2026-12-20 in [#109](https://github.com/DenisSergeevitch/whales2human/pull/109). No discovery changed. The [source check](experiments/source-audit.md) helps distinguish credits across branches.*
 
+*Reviewed 2026-12-20 in [PR #258](https://github.com/DenisSergeevitch/whales2human/pull/258). No discovery changed. [Does the first coda after a silence draw a reply?](theories/failed/opener-invites.md) was retired: gain −0.00015 on 2/7 dates, one of 21 tests by @yesetsissenov on the same dates.*
+
 [Try the calculations](experiments/) · [Read the failures and corrections](theories/failed/)
 
 *Reviewed 2026-12-20 in [PR #129](https://github.com/DenisSergeevitch/whales2human/pull/129). No discovery changed. [The overlap check](theories/current/role-free.md) reproduces the count and shows why it matters how voices were separated.*
