@@ -920,3 +920,15 @@ metres. Positive gain favors the buzz adjustment.
 
 For the [hour check](../theories/failed/buzz-depth.md#hour-labels), append --minus-two-hours
 to the buzz_depth.py command. Only hour labels should change.
+
+
+## T-252
+
+[Does the caller's coda type help predict the type of the reply?](../theories/failed/cross-transition.md) uses the [S01 file above](#start-with-one-file). Python 3.11+ with NumPy (tested with 3.13.5 and NumPy 2.5.3). The check needs only the standard library.
+
+```sh
+python3 -I experiments/cross_transition.py "$D/S01/sperm-whale-dialogues.csv" --power
+python3 -I experiments/cross_transition_check.py "$D/S01/sperm-whale-dialogues.csv"
+```
+
+Expect an equal-date gain of **−0.00488** (2/7 dates), p = 0.2677, verdict `FAIL`, and −0.00503 on the later dates. `--counts` prints the eligibility counts only, and `--cases` prints every scored row. No manual decisions.
