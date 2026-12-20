@@ -289,15 +289,136 @@ def power(cs, threshold, runs=100):
         print(f"power: planted {unit} {size:.2f} per SD of cue -> SUPPORT in {hits}/{runs}")
 
 
+# ---------------------------------------------------------------- transfer to three new dates (added in a later frozen plan)
+S19A = ("S88A/dswp-2014-2016-retagged-maor-2025.csv", "17b37605e56a21fb96bff301a2d43c4139693f7def23d4e3801d046026069856")
+MAY_SKIP = {"sw140b_Coda_27", "sw143a_Coda_8"}  # disputed in earlier PRs
+NEW_DATES = {"sw103a": "2016-04-12", "sw140b": "2018-05-20", "sw143a": "2018-05-23"}
+TRANSFER_TESTS = 4
+
+
+def new_recordings(root, counts):
+    """sw103a from the Assayag retagged table; May 2018 worksheets with focal labels (sw140a is an alternate view)."""
+    path = root / S19A[0]
+    if sha256(path.read_bytes()).hexdigest() != S19A[1]:
+        raise SystemExit("Expected the pinned S19A table from SOURCES.md")
+    recs = defaultdict(list)
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        for row, d in enumerate(csv.DictReader(f), 2):
+            if d["Tag"] != "sw103a":
+                continue
+            n = int(float(d["nClicks"]))
+            gaps = [float(d[f"ICI{k}"]) for k in range(1, n)]
+            s = float(d["TsTo"])
+            recs[d["REC"]].append(dict(row=row, rec=d["REC"], tag="sw103a", role=d["Whale"], n=n, gaps=gaps,
+                                       start=s, end=s + sum(gaps), dur=sum(gaps)))
+    import xlrd
+    hashes = dict(tuple(reversed(line.split())) for line in (Path(__file__).resolve().parent / "inputs.sha256").read_text().splitlines())
+    for name in sorted(k for k in hashes if k.startswith("S04/sw14")):
+        p = root / name
+        if sha256(p.read_bytes()).hexdigest() != hashes[name]:
+            raise SystemExit(f"Input differs from pinned version: {name}")
+        if p.stem in MAY_SKIP or p.name.startswith("sw140a"):
+            counts["May files set aside (disputed or alternate view)"] += 1
+            continue
+        sh = xlrd.open_workbook(str(p)).sheet_by_index(0)
+        if not set(sh.col_values(1, 1)) <= {0, 1}:
+            counts["May files without focal labels"] += 1
+            continue
+        for i in range(1, sh.nrows):
+            t = [float(v) for v in sh.row_values(i)[4:] if v != ""]
+            gaps = [b - a for a, b in zip(t, t[1:])]
+            recs[p.stem].append(dict(row=i + 1, rec=p.stem, tag=p.name[:6], role=str(int(sh.cell_value(i, 1))), n=len(t),
+                                     gaps=gaps, start=t[0], end=t[-1], dur=t[-1] - t[0]))
+    for calls in recs.values():
+        calls.sort(key=lambda c: (c["start"], c["row"]))
+    return recs
+
+
+def transfer(a, recs, freq):
+    """Fit the frozen rule on the seven development dates, score the three new dates once."""
+    counts = Counter()
+    dev = []
+    for rec, calls in sorted(recs.items()):
+        if rec[:6] in DEV:
+            dev += build(calls, freq(rec[:6]), Counter())
+    new = []
+    for rec, calls in sorted(new_recordings(a.transfer, counts).items()):
+        new += build(calls, freq("new"), counts)
+    counts["eligible"] = len(new)
+    print(f"transfer counts: {dict(sorted(counts.items()))}")
+    for t in NEW_DATES:
+        print(f"  {t} {NEW_DATES[t]}: {sum(c['tag'] == t for c in new)} cases")
+    B = np.array([c["base"] for c in dev])
+    A = np.column_stack([B, [c["f"] for c in dev]])
+    y = np.array([c["y"] for c in dev], dtype=float)
+    fb, fa = fit(B, y), fit(A, y)
+    print(f"frozen coefficient on the cue from development dates: {fa[1][-1]:+.4f}")
+    tags = np.array([c["tag"] for c in new])
+    Bn = np.array([c["base"] for c in new])
+    fn = np.array([c["f"] for c in new], dtype=float)
+    pb = fb[0](Bn)
+    rng = np.random.default_rng(SEED + 3)
+    scored = [t for t in NEW_DATES if (tags == t).sum() >= 5]
+
+    def gains(yy, f):
+        pa = fa[0](np.column_stack([Bn, f]))
+        return {t: (np.mean((pb[tags == t] - yy[tags == t]) ** 2), np.mean((pa[tags == t] - yy[tags == t]) ** 2))
+                for t in scored}
+
+    resid_b = y - fb[0](B)
+    resid = y - fa[0](A)
+
+    def draw(model):
+        mu = pb if model == "base" else fa[0](np.column_stack([Bn, fn]))
+        if KIND == "binary":
+            return (rng.random(len(new)) < mu).astype(float)
+        return mu + rng.choice(resid_b if model == "base" else resid, len(new))
+
+    def mean_gain(yy, f=fn):
+        g = gains(yy, f)
+        return g, float(np.mean([b - x for b, x in g.values()]))
+
+    # Null: outcomes drawn from the frozen baseline fit, so the cue carries no information.
+    null = np.array([mean_gain(draw("base"))[1] for _ in range(1000)])
+
+    def rule(yy):
+        g, mean = mean_gain(yy)
+        p = (1 + int((null >= mean).sum())) / (len(null) + 1)
+        pos = sum(b - x > 0 for b, x in g.values())
+        ok = mean > 0 and pos >= min(2, len(scored)) and p <= 0.05 / TRANSFER_TESTS
+        return g, mean, p, pos, "SUPPORT" if ok else "FAIL" if mean <= 0 else "INCONCLUSIVE"
+
+    # Planned power, from features only: draw outcomes as if the development fit were true.
+    for label, model in (("no effect (baseline fit true)", "base"), ("development effect true", "test")):
+        hits = Counter()
+        for _ in range(100):
+            hits[rule(draw(model))[4]] += 1
+        print(f"power: {label}: {dict(hits)} of 100 simulated transfers")
+    if a.power_only:
+        return
+    yn = np.array([c["y"] for c in new], dtype=float)
+    g, mean, p, pos, verdict = rule(yn)
+    print(f"\n{'tag':8}{'date':>12}{'cases':>7}{'outcome':>9}{'baseline':>10}{'with cue':>10}{'gain':>10}")
+    for t, (b, x) in g.items():
+        m = tags == t
+        print(f"{t:8}{NEW_DATES[t]:>12}{int(m.sum()):>7}{outcome_sum(new, np.flatnonzero(m)):>9}{b:>10.5f}{x:>10.5f}{b - x:>+10.5f}")
+    print(f"transfer equal-date gain {mean:+.5f}; positive on {pos}/{len(g)} dates; p against no-effect simulations = {p:.4f} "
+          f"(threshold {0.05 / TRANSFER_TESTS:.4f}); verdict: {verdict}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", type=Path)
     ap.add_argument("--counts", action="store_true")
     ap.add_argument("--power", action="store_true")
     ap.add_argument("--cases", action="store_true")
+    ap.add_argument("--transfer", type=Path, metavar="ROOT", help="score the frozen rule on three new dates under ROOT")
+    ap.add_argument("--power-only", action="store_true", help="with --transfer: planned power from features only")
     a = ap.parse_args()
     recs = read(a.csv)
     freq = frequencies(recs)
+    if a.transfer:
+        return transfer(a, recs, freq)
     sets = {}
     for name, tags in (("development", DEV), ("later", set(LATER))):
         counts = Counter()
