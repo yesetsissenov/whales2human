@@ -932,3 +932,5 @@ python3 -I experiments/quick_answer_quick_return_check.py "$D/S01/sperm-whale-di
 ```
 
 Expect an equal-date gain of **+0.00222** (4/7 dates), p = 0.0609, verdict `FAIL`, and +0.00114 on the later dates. `--counts` prints the eligibility counts only, and `--cases` prints every scored row. No manual decisions.
+
+For the [transfer](../theories/failed/quick-answer-quick-return.md#transfer-to-three-new-dates), put the S19A table in `$D/S88A` and the 27 May worksheets in `$D/S04` as listed above, install `xlrd==2.0.2` and add `--transfer "$D"`. Expect `transfer equal-date gain +0.00046; positive on 2/3 dates; p against no-effect simulations = 0.2208 (threshold 0.0125); verdict: INCONCLUSIVE`. The independent recount is `python3 -I experiments/transfer_check.py "$D"` (needs xlrd).

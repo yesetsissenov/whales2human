@@ -45,6 +45,24 @@ Data: [Sharma et al. dialogue table](../../SOURCES.md#s01-dominica-dialogues). D
 - planted odds ratio 1.50 per SD of cue -> SUPPORT in 0/100
 - planted odds ratio 2.00 per SD of cue -> SUPPORT in 6/100
 
+## Transfer to three new dates
+
+**Inconclusive on the new dates. The reversed direction did not replicate convincingly.** [Transfer plan](../../experiments/quick-answer-quick-return-transfer-plan.md), frozen and pushed before scoring. Fitted on the seven development dates and scored once on 12 April 2016 ([S19A](../../SOURCES.md#s19a-retagged-deployment) `sw103a`) and on 20 and 23 May 2018 ([S04](../../SOURCES.md#s04-may-recordings) `sw140b`, `sw143a`, focal against pooled others). Counts: `{'May files set aside (disputed or alternate view)': 6, 'May files without focal labels': 8, 'calls': 445, 'cue undefined': 181, 'eligible': 137, 'no annotation coverage': 28, 'other voice already calling': 99}`.
+
+| Tag | Date | Cases | Outcome | Baseline error | With cue | Gain |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| sw103a | 2016-04-12 | 28 | 6 | 0.18140 | 0.18037 | +0.00103 |
+| sw140b | 2018-05-20 | 65 | 30 | 0.24826 | 0.24284 | +0.00542 |
+| sw143a | 2018-05-23 | 44 | 15 | 0.24404 | 0.24910 | −0.00506 |
+
+- `transfer equal-date gain +0.00046; positive on 2/3 dates; p against no-effect simulations = 0.2208 (threshold 0.0125); verdict: INCONCLUSIVE`
+- `post hoc residual permutation: gain +0.00046, p = 0.2827; relative gain 0.21% of baseline error`
+- Planned power: no effect (baseline fit true): {'FAIL': 73, 'INCONCLUSIVE': 24, 'SUPPORT': 3} of 100 simulated transfers; development effect true: {'SUPPORT': 16, 'FAIL': 23, 'INCONCLUSIVE': 61} of 100 simulated transfers.
+
+The reversed rule (quick answer → fewer quick counter-replies) gains +0.00046 on 2 of 3 dates, p = 0.221 (post hoc residual permutation: 0.283), 0.21% of baseline error.
+
+**Independent check.** [transfer_check.py](../../experiments/transfer_check.py) is a standard-library and xlrd recount, written by a separate agent from the two plans alone. It reproduces the cases and outcome summaries on all three dates for all four transfer tests. Its first run disagreed on 20 May for two reasons, both errors in the check. It had read three worksheets outside the pinned manifest (`sw140b_Coda_19/21/26`, the overlapping views the README omits). It also had not sorted worksheet rows by time, and the May sheets are not in time order. After both fixes it matches exactly.
+
 ## Independent check
 
 [quick_answer_quick_return_check.py](../../experiments/quick_answer_quick_return_check.py) is a standard-library recount. A separate agent wrote it from the plan text alone, without seeing this code. It reproduces every count on all 13 tags. It repeats the arithmetic on the same recordings and is not a replication.
