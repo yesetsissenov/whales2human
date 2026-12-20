@@ -404,6 +404,19 @@ def transfer(a, recs, freq):
         print(f"{t:8}{NEW_DATES[t]:>12}{int(m.sum()):>7}{outcome_sum(new, np.flatnonzero(m)):>9}{b:>10.5f}{x:>10.5f}{b - x:>+10.5f}")
     print(f"transfer equal-date gain {mean:+.5f}; positive on {pos}/{len(g)} dates; p against no-effect simulations = {p:.4f} "
           f"(threshold {0.05 / TRANSFER_TESTS:.4f}); verdict: {verdict}")
+    # Post hoc, added after scoring: the null above borrows development residuals, whose scale can differ on new
+    # dates. Here the new dates' own baseline residuals are permuted within date against the fixed cue term.
+    r, d = yn - pb, fa[0](np.column_stack([Bn, fn])) - pb
+    obs = np.mean([np.mean(2 * d[tags == t] * r[tags == t] - d[tags == t] ** 2) for t in scored])
+    perm = []
+    for _ in range(1000):
+        rp = r.copy()
+        for t in scored:
+            m = np.flatnonzero(tags == t)
+            rp[m] = rng.permutation(rp[m])
+        perm.append(np.mean([np.mean(2 * d[tags == t] * rp[tags == t] - d[tags == t] ** 2) for t in scored]))
+    print(f"post hoc residual permutation: gain {obs:+.5f}, p = {(1 + sum(x >= obs for x in perm)) / 1001:.4f}; "
+          f"relative gain {100 * mean / np.mean([b for b, _ in g.values()]):.2f}% of baseline error")
 
 
 def main():

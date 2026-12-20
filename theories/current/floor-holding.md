@@ -45,6 +45,24 @@ Data: [Sharma et al. dialogue table](../../SOURCES.md#s01-dominica-dialogues). D
 - planted odds ratio 1.50 per SD of cue -> SUPPORT in 80/100
 - planted odds ratio 2.00 per SD of cue -> SUPPORT in 95/100
 
+## Transfer to three new dates
+
+**Inconclusive on the new dates. The strongest lead in the series, but one date carries it.** [Transfer plan](../../experiments/floor-holding-transfer-plan.md), frozen and pushed before scoring. Fitted on the seven development dates and scored once on 12 April 2016 ([S19A](../../SOURCES.md#s19a-retagged-deployment) `sw103a`) and on 20 and 23 May 2018 ([S04](../../SOURCES.md#s04-may-recordings) `sw140b`, `sw143a`, focal against pooled others). Counts: `{'May files set aside (disputed or alternate view)': 6, 'May files without focal labels': 8, 'calls': 445, 'eligible': 281, 'no annotation coverage': 65, 'other voice already calling': 99}`.
+
+| Tag | Date | Cases | Outcome | Baseline error | With cue | Gain |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| sw103a | 2016-04-12 | 66 | 25 | 0.19129 | 0.18295 | +0.00834 |
+| sw140b | 2018-05-20 | 112 | 20 | 0.10266 | 0.10362 | −0.00096 |
+| sw143a | 2018-05-23 | 103 | 50 | 0.15284 | 0.15255 | +0.00029 |
+
+- `transfer equal-date gain +0.00256; positive on 2/3 dates; p against no-effect simulations = 0.0280 (threshold 0.0125); verdict: INCONCLUSIVE`
+- `post hoc residual permutation: gain +0.00256, p = 0.0030; relative gain 1.72% of baseline error`
+- Planned power: no effect (baseline fit true): {'INCONCLUSIVE': 20, 'FAIL': 80} of 100 simulated transfers; development effect true: {'FAIL': 24, 'SUPPORT': 32, 'INCONCLUSIVE': 44} of 100 simulated transfers.
+
+The gain is positive on 2 of 3 dates, and p = 0.028 misses the transfer threshold of 0.0125. Almost all of the gain comes from 12 April 2016 (+0.00834). Without that date the two May days average −0.00034. A post hoc permutation of the new dates' own residuals gives p = 0.003. It was added after scoring and does not change the frozen verdict. **Next:** more independent dates with several labelled voices, so that no single day carries the result.
+
+**Independent check.** [transfer_check.py](../../experiments/transfer_check.py) is a standard-library and xlrd recount, written by a separate agent from the two plans alone. It reproduces the cases and outcome summaries on all three dates for all four transfer tests. Its first run disagreed on 20 May for two reasons, both errors in the check. It had read three worksheets outside the pinned manifest (`sw140b_Coda_19/21/26`, the overlapping views the README omits). It also had not sorted worksheet rows by time, and the May sheets are not in time order. After both fixes it matches exactly.
+
 ## Independent check
 
 [floor_holding_check.py](../../experiments/floor_holding_check.py) is a standard-library recount. A separate agent wrote it from the plan text alone, without seeing this code. It reproduces every count on all 13 tags. It repeats the arithmetic on the same recordings and is not a replication.
