@@ -38,6 +38,8 @@ Our first goal is to find a sound that predicts **what a second whale does next*
 
 *Reviewed 2026-12-20 in [#109](https://github.com/DenisSergeevitch/whales2human/pull/109). No discovery changed. The [source check](experiments/source-audit.md) helps distinguish credits across branches.*
 
+*Reviewed 2026-12-20 in [PR #240](https://github.com/DenisSergeevitch/whales2human/pull/240). No discovery changed. [A slower last click](theories/failed/final-slowdown.md) did not help forecast whether another voice starts within 2 s.*
+
 [Try the calculations](experiments/) · [Read the failures and corrections](theories/failed/)
 
 *Reviewed 2026-12-20 in [PR #129](https://github.com/DenisSergeevitch/whales2human/pull/129). No discovery changed. [The overlap check](theories/current/role-free.md) reproduces the count and shows why it matters how voices were separated.*
