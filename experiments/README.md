@@ -932,3 +932,5 @@ python3 -I experiments/long_coda_long_pause_check.py "$D/S01/sperm-whale-dialogu
 ```
 
 Expect an equal-date gain of **+0.00513** (5/7 dates), p = 0.0340, verdict `INCONCLUSIVE`, and +0.03762 on the later dates. `--counts` prints the eligibility counts only, and `--cases` prints every scored row. No manual decisions.
+
+For the [transfer](../theories/current/long-coda-long-pause.md#transfer-to-three-new-dates), put the S19A table in `$D/S88A` and the 27 May worksheets in `$D/S04` as listed above, install `xlrd==2.0.2` and add `--transfer "$D"`. Expect `transfer equal-date gain +0.00357; positive on 2/3 dates; p against no-effect simulations = 0.1868 (threshold 0.0125); verdict: INCONCLUSIVE`. The independent recount is `python3 -I experiments/transfer_check.py "$D"` (needs xlrd).
