@@ -1,6 +1,6 @@
 # T-269 · Does the reply follow the caller's tempo across coda types?
 
-**The frozen rule passed, but a shared-tempo rival accounts for it.** Equal-date gain **+0.00749** on seven development dates (positive on 7/7). Shuffled cue p = 0.0010 against the series threshold 0.0024. Frozen rule on six later dates: +0.00889 (4/6).
+**Not established.** On S01 the frozen rule passed, but the shared tempo of the moment accounts for it. On three new dates, with that shared tempo in the baseline, the coda added 0.46% (calibrated p = 0.099; see [Transfer](#transfer-to-three-new-dates)). Equal-date gain **+0.00749** on seven development dates (positive on 7/7). Shuffled cue p = 0.0010 against the series threshold 0.0024. Frozen rule on six later dates: +0.00889 (4/6).
 
 [@yesetsissenov](https://github.com/yesetsissenov) · [PR #269](https://github.com/DenisSergeevitch/whales2human/pull/269) · [Frozen plan](../../experiments/tempo-following-plan.md) · [Replay](../../experiments/README.md#t-269) · Series of 21 tests after [T-240](../failed/final-slowdown.md)
 
@@ -61,6 +61,24 @@ These checks were added after scoring (`--challenge`, 200 shuffles each). They a
 | Reply click count differs from the cue's | 409 | −0.00327 | 1/6 | 0.502 |
 
 **The shared tempo of the moment explains the result.** Once the baseline knows how fast everybody has been clicking in the last 30 s, the caller's coda adds almost nothing. A coda the recipient heard earlier predicts just as well. When the reply is of a different type from the cue, the gain disappears, so much of the effect comes from replies of the same type. Whales in the same minute share a tempo. Nothing here shows that the reply answers this particular coda.
+
+## Transfer to three new dates
+
+**No support on the new dates once the null is calibrated. The nominal pass came from my own error in the null.** [Transfer plan](../../experiments/tempo-following-transfer-plan.md), frozen and pushed before scoring. Fitted on the seven development dates and scored once on 12 April 2016 ([S19A](../../SOURCES.md#s19a-retagged-deployment) `sw103a`) and on 20 and 23 May 2018 ([S04](../../SOURCES.md#s04-may-recordings) `sw140b`, `sw143a`, focal against pooled others). Counts: `{'May files set aside (disputed or alternate view)': 6, 'May files without focal labels': 8, 'calls': 445, 'eligible': 183, 'no reply within 10 s': 140, 'no valid recipient history or reply': 23, 'other voice already calling': 99}`.
+
+| Tag | Date | Cases | Outcome | Baseline error | With cue | Gain |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| sw103a | 2016-04-12 | 35 | -1.157 | 0.02802 | 0.02776 | +0.00026 |
+| sw140b | 2018-05-20 | 94 | -1.759 | 0.10360 | 0.10346 | +0.00014 |
+| sw143a | 2018-05-23 | 54 | -1.670 | 0.49966 | 0.49714 | +0.00252 |
+
+- `transfer equal-date gain +0.00097; positive on 3/3 dates; p against no-effect simulations = 0.0010 (threshold 0.0125); verdict: SUPPORT`
+- `post hoc residual permutation: gain +0.00097, p = 0.0989; relative gain 0.46% of baseline error`
+- Planned power: no effect (baseline fit true): {'INCONCLUSIVE': 52, 'FAIL': 46, 'SUPPORT': 2} of 100 simulated transfers; development effect true: {'FAIL': 45, 'INCONCLUSIVE': 52, 'SUPPORT': 3} of 100 simulated transfers.
+
+With the shared tempo of the last 30 s in the baseline, the caller's coda improved all three dates by tiny amounts: +0.00026, +0.00014, +0.00252, or 0.46% of baseline error. **The frozen rule reports SUPPORT (p = 0.001), and I reject that pass.** The frozen null draws residuals from the development dates. On 23 May the baseline error is about five times larger, so the null is far too narrow. Permuting the new dates' own residuals within date gives **p = 0.099**. The planned power check had warned of this: the rule would pass only 3 times in 100 even if the development effect were true. The verdict is therefore *no reliable added effect of this coda*, and the frozen output is kept visible. This correction was made after seeing the outcome. It is an error in my test, recorded openly, not a change made to rescue a claim.
+
+**Independent check.** [transfer_check.py](../../experiments/transfer_check.py) is a standard-library and xlrd recount, written by a separate agent from the two plans alone. It reproduces the cases and outcome summaries on all three dates for all four transfer tests. Its first run disagreed on 20 May for two reasons, both errors in the check. It had read three worksheets outside the pinned manifest (`sw140b_Coda_19/21/26`, the overlapping views the README omits). It also had not sorted worksheet rows by time, and the May sheets are not in time order. After both fixes it matches exactly.
 
 ## Independent check
 
