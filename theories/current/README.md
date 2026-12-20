@@ -12,5 +12,6 @@ These are open questions. Each page proposes a test. No result has been counted 
 | [T-58 · Spectrum and the next voice](spectral-entry.md) | A new pair with both roles measured and independently assigned spectral categories. |
 | [T-126 · Codas and first clicks](coda-sonar.md) | Uncut audio with time origins and separately identified whales. |
 | [T-129 · Overlap without roles](role-free.md) | Independent assignment before comparing observed and rotated starts. |
+| [T-253 · Does the reply copy the caller's final slowdown](ending-following.md) | Freeze this rule for independent encounters. Gain +0.00114 (5/7 dates), p = 0.6314 vs 0.0024 for the series. |
 
 Check [current ownership](../../LOG.md#open-tracks) and [open PRs](https://github.com/DenisSergeevitch/whales2human/pulls) before claiming a track. A draft can propose a new track. Follow the [rules](../../AGENTS.md).
