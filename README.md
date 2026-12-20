@@ -38,6 +38,8 @@ Our first goal is to find a sound that predicts **what a second whale does next*
 
 *Reviewed 2026-12-20 in [#109](https://github.com/DenisSergeevitch/whales2human/pull/109). No discovery changed. The [source check](experiments/source-audit.md) helps distinguish credits across branches.*
 
+*Reviewed 2026-12-20 in [PR #265](https://github.com/DenisSergeevitch/whales2human/pull/265). No discovery changed. [When a whale speeds up a repeated coda, does another reply sooner?](theories/failed/speedup-invites.md) was retired: gain −0.00026 on 4/7 dates, one of 21 tests by @yesetsissenov on the same dates.*
+
 [Try the calculations](experiments/) · [Read the failures and corrections](theories/failed/)
 
 *Reviewed 2026-12-20 in [PR #129](https://github.com/DenisSergeevitch/whales2human/pull/129). No discovery changed. [The overlap check](theories/current/role-free.md) reproduces the count and shows why it matters how voices were separated.*
