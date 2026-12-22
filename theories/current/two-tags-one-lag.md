@@ -57,7 +57,7 @@ So 248 supports an error of two to three seconds on leaving the surface. For 250
 
 ## The Dominica departures with this error
 
-Twelve pairs of departures within a minute of each other, on four dates.
+Twelve pairs of departures within a minute of each other, on four dates (three encounters: 31 March and 1 April 2015 are neighbours).
 
 | | Above 10 m | Above 2 m |
 | --- | ---: | ---: |
@@ -80,7 +80,7 @@ So on those dates the clock is not the weak point. The place of the tag and its 
 
 ## Changed in review, 22 December 2026
 
-After [@DenisSergeevitch's review](https://github.com/DenisSergeevitch/whales2human/pull/1514#pullrequestreview-6464527285): the row for 248 alone, the bold line under it, the note on the word "near", and which of the pull requests are merged. After @abarsegov's comment: the bullet on a tag's place.
+After [@DenisSergeevitch's review](https://github.com/DenisSergeevitch/whales2human/pull/1514#pullrequestreview-6464527285): the row for 248 alone, the bold line under it, the note on the word "near", and which of the pull requests are merged. After @abarsegov's comment: the bullet on a tag's place. After our own audit: the four dates of the twelve departures are three encounters. No number here counts dates.
 Both checks are in [review.py](../../experiments/two-tags-one-whale/review.py), chosen after the score. Plan, scorer and planned numbers are unchanged. `power.py` now checks its files against the hashes first, with the same output.
 
 ## Limits
